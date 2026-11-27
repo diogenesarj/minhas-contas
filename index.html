@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>• Minhas Contas •</title>
+  <style>
+    :root {
+      --bg-app: #fff5f8;
+      --bg-card: #ffffff;
+      --bg-soft: #fdf2f8;
+      --pink-primary: #ec4899;
+      --pink-dark: #be185d;
+      --pink-light: #fbcfe8;
+      --text-main: #2a1320;
+      --text-muted: #7a5268;
+      --border-soft: #f5d0e6;
+      --danger: #e11d48;
+      --danger-bg: #ffe4e6;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --success-bg: #fce7f3;
+      --shadow: 0 10px 30px -10px rgba(190, 24, 93, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #fff0f6 0%, #ffffff 45%, #fff5f9 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px 14px 56px;
+    }
+
+    .app-container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* Header & Menu Hambúrguer */
+    .header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-soft);
+      color: var(--pink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .menu-btn:active {
+      transform: scale(0.96);
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #f472b6, #db2777);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(219, 39, 119, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .badge-premium {
+      background: var(--bg-soft);
+      color: var(--pink-dark);
+      border: 1px solid var(--pink-light);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Alerta de Vencimento */
+    .alert-banner {
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid #fda4af;
+      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+      color: #881337;
+    }
+
+    .alert-banner.visible {
+      display: flex;
+    }
+
+    .alert-banner.warning-only {
+      border-color: #fcd34d;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      color: #78350f;
+    }
+
+    .alert-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .alert-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .alert-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .alert-desc {
+      font-size: 0.76rem;
+      line-height: 1.4;
+      opacity: 0.92;
+    }
+
+    /* Drawer Lateral */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 19, 32, 0.35);
+      backdrop-filter: blur(2px);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 290px;
+      max-width: 85vw;
+      height: 100vh;
+      background: #ffffff;
+      border-right: 1px solid var(--border-soft);
+      box-shadow: 12px 0 35px rgba(190, 24, 93, 0.18);
+      z-index: 50;
+      padding: 22px 16px;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+    }
+
+    .drawer-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--pink-dark);
+    }
+
+    .close-drawer-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-soft);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item {
+      width: 100%;
+      border: 1.5px solid transparent;
+      background: #fffcfe;
+      color: var(--text-main);
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .nav-item.active {
+      background: var(--success-bg);
+      border-color: var(--pink-light);
+      color: var(--pink-dark);
+    }
+
+    .drawer-footer {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+    }
+
+    /* Seções / Abas */
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* Resumo */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-card.highlight {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+      color: #ffffff;
+      border: none;
+    }
+
+    .summary-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      opacity: 0.88;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .summary-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .summary-card:not(.highlight) .summary-value {
+      font-size: 1.15rem;
+      color: var(--pink-dark);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .section-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 440px) {
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      height: 45px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 0 13px;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      background: #fffbfd;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    .field textarea {
+      height: 110px;
+      padding: 12px 13px;
+      resize: vertical;
+      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--pink-primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.12);
+    }
+
+    .btn-submit {
+      width: 100%;
+      height: 46px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(219, 39, 119, 0.26);
+      transition: transform 0.15s;
+    }
+
+    .btn-submit:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      height: 44px;
+      border: 1.5px solid var(--pink-light);
+      border-radius: 14px;
+      background: var(--bg-soft);
+      color: var(--pink-dark);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-btn {
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active {
+      background: var(--pink-primary);
+      border-color: var(--pink-primary);
+      color: #ffffff;
+    }
+
+    .bills-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bill-item {
+      border: 1.5px solid var(--border-soft);
+      background: #fffcfe;
+      border-radius: 18px;
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bill-item.overdue:not(.paid) {
+      border-color: #fda4af;
+      background: #fff8f9;
+    }
+
+    .bill-item.due-soon:not(.paid) {
+      border-color: #fcd34d;
+      background: #fffdf5;
+    }
+
+    .bill-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid var(--pink-primary);
+      background: #ffffff;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-btn.checked {
+      background: var(--pink-primary);
+      border-color: var(--pink-primary);
+    }
+
+    .bill-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .bill-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bill-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .bill-date {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .pill-type {
+      background: var(--bg-soft);
+      color: var(--pink-dark);
+      border: 1px solid var(--pink-light);
+    }
+
+    .pill-pending {
+      background: var(--success-bg);
+      color: var(--pink-dark);
+    }
+
+    .pill-soon {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .pill-overdue {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .pill-paid {
+      background: #fae8ff;
+      color: #86198f;
+    }
+
+    .bill-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .bill-amount {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--pink-dark);
+      text-align: right;
+      margin-right: 2px;
+    }
+
+    .icon-action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--pink-light);
+      background: #ffffff;
+      color: var(--pink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .icon-action-btn:hover {
+      background: var(--bg-soft);
+      border-color: var(--pink-primary);
+    }
+
+    .delete-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid #fbcfe8;
+      background: #ffffff;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .delete-btn:hover {
+      background: var(--danger-bg);
+      border-color: #fda4af;
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .feedback-msg {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--pink-dark);
+      background: var(--bg-soft);
+      border: 1px solid var(--pink-light);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .feedback-msg.show {
+      display: block;
+    }
+
+    /* Modal de Edição */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 19, 32, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(190, 24, 93, 0.24);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--pink-dark);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-cancel {
+      height: 44px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-soft);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- Backdrop e Menu Hambúrguer Lateral -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="sideDrawer" class="drawer" aria-label="Menu de navegação">
+    <div>
+      <div class="drawer-header">
+        <span class="drawer-title">• Minhas Contas •</span>
+        <button id="closeDrawerBtn" type="button" class="close-drawer-btn" aria-label="Fechar menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="nav-list">
+        <button type="button" class="nav-item active" data-view="view-month">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+            <line x1="16" x2="16" y1="2" y2="6"></line>
+            <line x1="8" x2="8" y1="2" y2="6"></line>
+            <line x1="3" x2="21" y1="10" y2="10"></line>
+          </svg>
+          Contas do Mês
+        </button>
+
+        <button type="button" class="nav-item" data-view="view-recurring">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M17 2l4 4-4 4"></path>
+            <path d="M3 11v-1a4 4 0 0 1 4-4h14"></path>
+            <path d="M7 22l-4-4 4-4"></path>
+            <path d="M21 13v1a4 4 0 0 1-4 4H3"></path>
+          </svg>
+          Fixas e Parceladas
+        </button>
+
+        <button type="button" class="nav-item" data-view="view-paid">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M20 6 9 17l-5-5"></path>
+          </svg>
+          Contas Pagas (Por Mês)
+        </button>
+
+        <button type="button" class="nav-item" data-view="view-backup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Backup e Restauração
+        </button>
+      </nav>
+    </div>
+
+    <div class="drawer-footer">
+      Contas fixas e parceladas aparecem automaticamente no mês correspondente sem precisar recadastrar.
+    </div>
+  </aside>
+
+  <!-- Modal de Edição -->
+  <div id="editModalBackdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+      <div class="modal-header">
+        <h3 id="editModalTitle" class="modal-title">Editar Conta</h3>
+        <button id="closeEditModalBtn" type="button" class="close-drawer-btn" aria-label="Fechar janela de edição">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="editForm" class="form-grid">
+        <div class="field">
+          <label for="editName">Nome da conta</label>
+          <input type="text" id="editName" required maxlength="60" />
+        </div>
+
+        <div id="editSingleDateField" class="field">
+          <label for="editDueDate">Data de vencimento</label>
+          <input type="date" id="editDueDate" />
+        </div>
+
+        <div id="editRuleDayField" class="field" style="display: none;">
+          <label for="editRuleDay">Dia do vencimento (1 a 28)</label>
+          <input type="number" id="editRuleDay" min="1" max="28" />
+        </div>
+
+        <div class="field">
+          <label for="editAmount">Valor (R$)</label>
+          <input type="number" id="editAmount" step="0.01" min="0.01" required />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelEditBtn" class="btn-cancel">Cancelar</button>
+          <button type="submit" class="btn-submit" style="margin-top: 0;">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Cabeçalho -->
+    <header class="header">
+      <div class="header-left">
+        <button id="openDrawerBtn" type="button" class="menu-btn" aria-label="Abrir menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+          </svg>
+        </div>
+
+        <div>
+          <h1 id="pageHeaderTitle" class="brand-title">• Minhas Contas •</h1>
+          <p id="pageHeaderSub" class="brand-subtitle">Contas do mês • Avulsas, fixas e parcelas</p>
+        </div>
+      </div>
+      <span class="badge-premium">Rosa & Branco</span>
+    </header>
+
+    <!-- Alerta de Vencimento -->
+    <div id="dueAlertBanner" class="alert-banner" role="status">
+      <div class="alert-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+      </div>
+      <div class="alert-content">
+        <div id="dueAlertTitle" class="alert-title">Alerta de Vencimento</div>
+        <div id="dueAlertDesc" class="alert-desc"></div>
+      </div>
+    </div>
+
+    <!-- ABA 1: CONTAS DO MÊS (CADASTRO AVULSO + LISTA DO MÊS) -->
+    <section id="view-month" class="view-section active">
+      <div class="card">
+        <div class="section-top">
+          <h2 class="section-title">Mês de Referência</h2>
+          <input type="month" id="activeMonthInput" style="width: auto; height: 38px; padding: 0 12px; font-size: 0.85rem; font-weight: 700; border: 1.5px solid var(--border-soft); border-radius: 12px; color: var(--pink-dark); background: var(--bg-soft);" />
+        </div>
+
+        <div class="summary-grid" style="margin-bottom: 0;">
+          <div class="summary-card highlight">
+            <div class="summary-label">Total a Pagar no Mês</div>
+            <div id="monthPendingTotal" class="summary-value">R$ 0,00</div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-label">Pago neste Mês</div>
+            <div id="monthPaidTotal" class="summary-value">R$ 0,00</div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-label">Total de Contas</div>
+            <div id="monthCountTotal" class="summary-value">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom: 14px;">Nova Conta Avulsa</h2>
+        <form id="singleBillForm" class="form-grid">
+          <div class="field">
+            <label for="singleName">Nome da conta</label>
+            <input type="text" id="singleName" placeholder="Ex: Farmácia, Presente, Mercado..." required maxlength="60" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="singleDate">Data de vencimento</label>
+              <input type="date" id="singleDate" required />
+            </div>
+
+            <div class="field">
+              <label for="singleAmount">Valor (R$)</label>
+              <input type="number" id="singleAmount" placeholder="0,00" step="0.01" min="0.01" required />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Adicionar Conta Avulsa</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom: 12px;">Contas do Mês Selecionado</h2>
+        <div class="filters">
+          <button type="button" class="filter-btn active" data-month-filter="all">Todas</button>
+          <button type="button" class="filter-btn" data-month-filter="pending">Pendentes</button>
+          <button type="button" class="filter-btn" data-month-filter="paid">Pagas</button>
+        </div>
+        <div id="monthBillsList" class="bills-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: FIXAS E PARCELADAS -->
+    <section id="view-recurring" class="view-section">
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom: 14px;">Cadastrar Conta Fixa ou Parcelada</h2>
+        <form id="recurringForm" class="form-grid">
+          <div class="field">
+            <label for="recType">Tipo de conta</label>
+            <select id="recType">
+              <option value="fixed">Conta Fixa (todo mês no mesmo dia)</option>
+              <option value="installment">Conta Parcelada (ex: 2x, 3x, 6x...)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="recName">Nome da conta</label>
+            <input type="text" id="recName" placeholder="Ex: Aluguel, Água, Celular..." required maxlength="60" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="recDay">Dia do vencimento (1 a 28)</label>
+              <input type="number" id="recDay" min="1" max="28" value="10" required />
+            </div>
+
+            <div class="field">
+              <label for="recAmount">Valor da conta / parcela (R$)</label>
+              <input type="number" id="recAmount" placeholder="0,00" step="0.01" min="0.01" required />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="recStartMonth">Mês de início</label>
+              <input type="month" id="recStartMonth" required />
+            </div>
+
+            <div id="installmentsField" class="field" style="display: none;">
+              <label for="recInstallments">Quantidade de parcelas</label>
+              <input type="number" id="recInstallments" min="2" max="60" value="3" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Salvar Regra Automática</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom: 12px;">Regras Cadastradas (Fixas e Parceladas)</h2>
+        <div id="recurringList" class="bills-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: CONTAS PAGAS (POR MÊS SELECIONÁVEL) -->
+    <section id="view-paid" class="view-section">
+      <div class="card">
+        <div class="section-top">
+          <h2 class="section-title">Contas Quitadas por Mês</h2>
+          <select id="paidMonthSelect" style="width: auto; height: 38px; padding: 0 12px; font-size: 0.85rem; font-weight: 700; border: 1.5px solid var(--border-soft); border-radius: 12px; color: var(--pink-dark); background: var(--bg-soft);">
+            <option value="">Todos os meses</option>
+          </select>
+        </div>
+
+        <div class="summary-card highlight" style="margin-bottom: 14px;">
+          <div class="summary-label">Total Pago no Filtro Selecionado</div>
+          <div id="paidFilterTotal" class="summary-value">R$ 0,00</div>
+        </div>
+
+        <div id="paidBillsList" class="bills-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: BACKUP E RESTAURAÇÃO -->
+    <section id="view-backup" class="view-section">
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom: 8px;">Exportar Backup dos Dados</h2>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45;">
+          Salve uma cópia de segurança de todas as suas contas fixas, parceladas, avulsas e pagas antes de atualizar ou trocar de celular.
+        </p>
+
+        <div class="form-grid">
+          <button type="button" id="downloadBackupBtn" class="btn-submit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Baixar Arquivo de Backup (.json)
+          </button>
+
+          <button type="button" id="copyBackupBtn" class="btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect width="14" height="14" x="8" y="8" rx="2"></rect>
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+            </svg>
+            Copiar Código de Backup (Texto)
+          </button>
+        </div>
+
+        <div id="backupExportFeedback" class="feedback-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom: 8px;">Restaurar Backup</h2>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45;">
+          Selecione um arquivo <strong>.json</strong> salvo anteriormente ou cole o código de backup abaixo para restaurar suas contas.
+        </p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="backupFileInput">Escolher arquivo de backup (.json)</label>
+            <input type="file" id="backupFileInput" accept=".json,application/json" style="padding-top: 10px; height: auto;" />
+          </div>
+
+          <div class="field">
+            <label for="backupTextInput">Ou cole o código de backup aqui</label>
+            <textarea id="backupTextInput" placeholder='{"rules":[...],"singleBills":[...],"paidMap":{...}}'></textarea>
+          </div>
+
+          <button type="button" id="restoreBackupTextBtn" class="btn-submit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+              <path d="M16 16h5v5"></path>
+            </svg>
+            Restaurar Contas Agora
+          </button>
+        </div>
+
+        <div id="backupRestoreFeedback" class="feedback-msg"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const RULES_KEY = "rosa_branco_regras_v1";
+    const SINGLE_KEY = "rosa_branco_avulsas_v1";
+    const PAID_KEY = "rosa_branco_pagamentos_v1";
+
+    let rules = [];
+    let singleBills = [];
+    let paidMap = {};
+
+    let activeMonth = getCurrentMonthISO();
+    let monthFilter = "all";
+    let editingTarget = null;
+
+    const openDrawerBtn = document.getElementById("openDrawerBtn");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const sideDrawer = document.getElementById("sideDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const navItems = document.querySelectorAll(".nav-item");
+    const viewSections = document.querySelectorAll(".view-section");
+    const pageHeaderTitle = document.getElementById("pageHeaderTitle");
+    const pageHeaderSub = document.getElementById("pageHeaderSub");
+
+    const dueAlertBanner = document.getElementById("dueAlertBanner");
+    const dueAlertTitle = document.getElementById("dueAlertTitle");
+    const dueAlertDesc = document.getElementById("dueAlertDesc");
+
+    const editModalBackdrop = document.getElementById("editModalBackdrop");
+    const closeEditModalBtn = document.getElementById("closeEditModalBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const editForm = document.getElementById("editForm");
+    const editNameInput = document.getElementById("editName");
+    const editSingleDateField = document.getElementById("editSingleDateField");
+    const editDueDateInput = document.getElementById("editDueDate");
+    const editRuleDayField = document.getElementById("editRuleDayField");
+    const editRuleDayInput = document.getElementById("editRuleDay");
+    const editAmountInput = document.getElementById("editAmount");
+
+    const activeMonthInput = document.getElementById("activeMonthInput");
+    const singleBillForm = document.getElementById("singleBillForm");
+    const singleNameInput = document.getElementById("singleName");
+    const singleDateInput = document.getElementById("singleDate");
+    const singleAmountInput = document.getElementById("singleAmount");
+    const monthBillsListEl = document.getElementById("monthBillsList");
+    const monthPendingTotalEl = document.getElementById("monthPendingTotal");
+    const monthPaidTotalEl = document.getElementById("monthPaidTotal");
+    const monthCountTotalEl = document.getElementById("monthCountTotal");
+    const monthFilterButtons = document.querySelectorAll("[data-month-filter]");
+
+    const recurringForm = document.getElementById("recurringForm");
+    const recTypeSelect = document.getElementById("recType");
+    const recNameInput = document.getElementById("recName");
+    const recDayInput = document.getElementById("recDay");
+    const recAmountInput = document.getElementById("recAmount");
+    const recStartMonthInput = document.getElementById("recStartMonth");
+    const installmentsField = document.getElementById("installmentsField");
+    const recInstallmentsInput = document.getElementById("recInstallments");
+    const recurringListEl = document.getElementById("recurringList");
+
+    const paidMonthSelect = document.getElementById("paidMonthSelect");
+    const paidFilterTotalEl = document.getElementById("paidFilterTotal");
+    const paidBillsListEl = document.getElementById("paidBillsList");
+
+    const downloadBackupBtn = document.getElementById("downloadBackupBtn");
+    const copyBackupBtn = document.getElementById("copyBackupBtn");
+    const backupExportFeedback = document.getElementById("backupExportFeedback");
+    const backupFileInput = document.getElementById("backupFileInput");
+    const backupTextInput = document.getElementById("backupTextInput");
+    const restoreBackupTextBtn = document.getElementById("restoreBackupTextBtn");
+    const backupRestoreFeedback = document.getElementById("backupRestoreFeedback");
+
+    function getCurrentMonthISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function daysDiffFromToday(dueDateStr) {
+      if (!dueDateStr) return 999;
+      const [ty, tm, td] = getTodayISO().split("-").map(Number);
+      const [dy, dm, dd] = dueDateStr.split("-").map(Number);
+      const todayUtc = Date.UTC(ty, tm - 1, td);
+      const dueUtc = Date.UTC(dy, dm - 1, dd);
+      return Math.round((dueUtc - todayUtc) / 86400000);
+    }
+
+    function formatCurrency(val) {
+      return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatDateBR(dateStr) {
+      if (!dateStr) return "";
+      const [y, m, d] = dateStr.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || !ym.includes("-")) return ym || "";
+      const [y, m] = ym.split("-");
+      const months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+      const idx = parseInt(m, 10) - 1;
+      return `${months[idx] || m}/${y}`;
+    }
+
+    function monthDiff(startYM, targetYM) {
+      const [sy, sm] = startYM.split("-").map(Number);
+      const [ty, tm] = targetYM.split("-").map(Number);
+      return (ty - sy) * 12 + (tm - sm);
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveAll() {
+      try {
+        localStorage.setItem(RULES_KEY, JSON.stringify(rules));
+        localStorage.setItem(SINGLE_KEY, JSON.stringify(singleBills));
+        localStorage.setItem(PAID_KEY, JSON.stringify(paidMap));
+      } catch (e) {
+        console.error("Erro ao salvar:", e);
+      }
+    }
+
+    function openDrawer() {
+      sideDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+    }
+
+    function closeDrawer() {
+      sideDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+    }
+
+    function switchView(viewId) {
+      for (const sec of viewSections) sec.classList.remove("active");
+      for (const nav of navItems) {
+        nav.classList.toggle("active", nav.dataset.view === viewId);
+      }
+
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add("active");
+
+      pageHeaderTitle.textContent = "• Minhas Contas •";
+
+      if (viewId === "view-month") {
+        pageHeaderSub.textContent = "Contas do mês • Avulsas, fixas e parcelas";
+        renderMonthView();
+      } else if (viewId === "view-recurring") {
+        pageHeaderSub.textContent = "Fixas e parceladas • Recorrência mensal";
+        renderRecurringView();
+      } else if (viewId === "view-paid") {
+        pageHeaderSub.textContent = "Contas pagas • Histórico por mês";
+        renderPaidView();
+      } else if (viewId === "view-backup") {
+        pageHeaderSub.textContent = "Segurança • Exportar e restaurar dados";
+      }
+
+      updateDueAlertBanner();
+      closeDrawer();
+    }
+
+    function updateDueAlertBanner() {
+      const currentMonthBills = getBillsForMonth(getCurrentMonthISO());
+      const overdueItems = [];
+      const dueSoonItems = [];
+
+      for (const it of currentMonthBills) {
+        if (it.paid) continue;
+        const diffDays = daysDiffFromToday(it.dueDate);
+        if (diffDays < 0) {
+          overdueItems.push(it);
+        } else if (diffDays <= 3) {
+          dueSoonItems.push({ ...it, diffDays });
+        }
+      }
+
+      if (overdueItems.length === 0 && dueSoonItems.length === 0) {
+        dueAlertBanner.classList.remove("visible", "warning-only");
+        return;
+      }
+
+      dueAlertBanner.classList.add("visible");
+
+      if (overdueItems.length > 0) {
+        dueAlertBanner.classList.remove("warning-only");
+        const overdueTotal = overdueItems.reduce((acc, i) => acc + i.amount, 0);
+        const names = overdueItems.map((i) => i.name).join(", ");
+        const extra =
+          dueSoonItems.length > 0
+            ? ` • Mais ${dueSoonItems.length} vencendo em até 3 dias.`
+            : "";
+        dueAlertTitle.textContent = `Atenção: ${overdueItems.length} conta(s) vencida(s) (${formatCurrency(overdueTotal)})`;
+        dueAlertDesc.textContent = `${names}${extra}`;
+      } else {
+        dueAlertBanner.classList.add("warning-only");
+        const soonTotal = dueSoonItems.reduce((acc, i) => acc + i.amount, 0);
+        const details = dueSoonItems
+          .map((i) => {
+            if (i.diffDays === 0) return `${i.name} (hoje)`;
+            if (i.diffDays === 1) return `${i.name} (amanhã)`;
+            return `${i.name} (em ${i.diffDays} dias)`;
+          })
+          .join(", ");
+        dueAlertTitle.textContent = `Lembrete: ${dueSoonItems.length} conta(s) próxima(s) do vencimento (${formatCurrency(soonTotal)})`;
+        dueAlertDesc.textContent = details;
+      }
+    }
+
+    function openEditModalForSingle(bill) {
+      editingTarget = { kind: "single", id: bill.id };
+      editNameInput.value = bill.name;
+      editSingleDateField.style.display = "block";
+      editRuleDayField.style.display = "none";
+      editDueDateInput.value = bill.dueDate;
+      editDueDateInput.required = true;
+      editRuleDayInput.required = false;
+      editAmountInput.value = bill.amount;
+      editModalBackdrop.classList.add("open");
+      editModalBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function openEditModalForRule(rule) {
+      editingTarget = { kind: "rule", id: rule.id };
+      editNameInput.value = rule.name;
+      editSingleDateField.style.display = "none";
+      editRuleDayField.style.display = "block";
+      editDueDateInput.required = false;
+      editRuleDayInput.required = true;
+      editRuleDayInput.value = rule.day;
+      editAmountInput.value = rule.amount;
+      editModalBackdrop.classList.add("open");
+      editModalBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeEditModal() {
+      editingTarget = null;
+      editModalBackdrop.classList.remove("open");
+      editModalBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    editForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!editingTarget) return;
+
+      const newName = editNameInput.value.trim();
+      const newAmount = parseFloat(editAmountInput.value);
+      if (!newName || Number.isNaN(newAmount) || newAmount <= 0) return;
+
+      if (editingTarget.kind === "single") {
+        const newDueDate = editDueDateInput.value;
+        if (!newDueDate) return;
+
+        singleBills = singleBills.map((b) =>
+          b.id === editingTarget.id
+            ? { ...b, name: newName, dueDate: newDueDate, amount: newAmount }
+            : b
+        );
+
+        const pKey = `single_${editingTarget.id}`;
+        if (paidMap[pKey]) {
+          paidMap[pKey] = { ...paidMap[pKey], name: newName, dueDate: newDueDate, amount: newAmount };
+        }
+      } else if (editingTarget.kind === "rule") {
+        const newDay = Math.min(28, Math.max(1, parseInt(editRuleDayInput.value, 10) || 10));
+        rules = rules.map((r) =>
+          r.id === editingTarget.id
+            ? { ...r, name: newName, day: newDay, amount: newAmount }
+            : r
+        );
+      }
+
+      saveAll();
+      closeEditModal();
+      renderMonthView();
+      renderRecurringView();
+      renderPaidView();
+      updateDueAlertBanner();
+    });
+
+    closeEditModalBtn.addEventListener("click", closeEditModal);
+    cancelEditBtn.addEventListener("click", closeEditModal);
+    editModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === editModalBackdrop) closeEditModal();
+    });
+
+    function getBillsForMonth(ym) {
+      const items = [];
+      const dayStr = (d) => String(Math.min(28, Math.max(1, Number(d) || 1))).padStart(2, "0");
+
+      for (const b of singleBills) {
+        if (b.dueDate && b.dueDate.startsWith(ym)) {
+          const instanceKey = `single_${b.id}`;
+          const paidInfo = paidMap[instanceKey] || null;
+          items.push({
+            instanceKey,
+            sourceId: b.id,
+            sourceKind: "single",
+            name: b.name,
+            dueDate: b.dueDate,
+            amount: b.amount,
+            typeLabel: "Avulsa",
+            paid: Boolean(paidInfo),
+            paidInfo
+          });
+        }
+      }
+
+      for (const r of rules) {
+        const diff = monthDiff(r.startMonth, ym);
+        if (diff < 0) continue;
+
+        if (r.type === "fixed") {
+          const dueDate = `${ym}-${dayStr(r.day)}`;
+          const instanceKey = `fixed_${r.id}_${ym}`;
+          const paidInfo = paidMap[instanceKey] || null;
+          items.push({
+            instanceKey,
+            sourceId: r.id,
+            sourceKind: "fixed",
+            name: r.name,
+            dueDate,
+            amount: r.amount,
+            typeLabel: "Fixa Mensal",
+            paid: Boolean(paidInfo),
+            paidInfo
+          });
+        } else if (r.type === "installment") {
+          const totalInst = Number(r.installments) || 1;
+          const currentInst = diff + 1;
+          if (currentInst >= 1 && currentInst <= totalInst) {
+            const dueDate = `${ym}-${dayStr(r.day)}`;
+            const instanceKey = `inst_${r.id}_${currentInst}`;
+            const paidInfo = paidMap[instanceKey] || null;
+            items.push({
+              instanceKey,
+              sourceId: r.id,
+              sourceKind: "installment",
+              name: `${r.name} (${currentInst}/${totalInst})`,
+              dueDate,
+              amount: r.amount,
+              typeLabel: `Parcelada ${currentInst}/${totalInst}`,
+              paid: Boolean(paidInfo),
+              paidInfo
+            });
+          }
+        }
+      }
+
+      return items.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    }
+
+    function createCheckSvg() {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", "14");
+      svg.setAttribute("height", "14");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "3");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", "M20 6 9 17l-5-5");
+      svg.appendChild(p);
+      return svg;
+    }
+
+    function createEditSvg() {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", "14");
+      svg.setAttribute("height", "14");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2.2");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      const p1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p1.setAttribute("d", "M12 20h9");
+      const p2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p2.setAttribute("d", "M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z");
+      svg.appendChild(p1);
+      svg.appendChild(p2);
+      return svg;
+    }
+
+    function createTrashSvg() {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", "14");
+      svg.setAttribute("height", "14");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2.1");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      const p1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p1.setAttribute("d", "M3 6h18");
+      const p2 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p2.setAttribute("d", "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6");
+      const p3 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p3.setAttribute("d", "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2");
+      svg.appendChild(p1);
+      svg.appendChild(p2);
+      svg.appendChild(p3);
+      return svg;
+    }
+
+    function renderMonthView() {
+      const monthItems = getBillsForMonth(activeMonth);
+      let pendingSum = 0;
+      let paidSum = 0;
+
+      for (const it of monthItems) {
+        if (it.paid) paidSum += it.amount;
+        else pendingSum += it.amount;
+      }
+
+      monthPendingTotalEl.textContent = formatCurrency(pendingSum);
+      monthPaidTotalEl.textContent = formatCurrency(paidSum);
+      monthCountTotalEl.textContent = String(monthItems.length);
+
+      const filtered = monthItems.filter((it) => {
+        if (monthFilter === "pending") return !it.paid;
+        if (monthFilter === "paid") return it.paid;
+        return true;
+      });
+
+      const frag = document.createDocumentFragment();
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "Nenhuma conta encontrada para este mês e filtro.";
+        frag.appendChild(empty);
+        monthBillsListEl.replaceChildren(frag);
+        return;
+      }
+
+      for (const it of filtered) {
+        const diffDays = daysDiffFromToday(it.dueDate);
+        const overdue = !it.paid && diffDays < 0;
+        const dueSoon = !it.paid && diffDays >= 0 && diffDays <= 3;
+
+        const row = document.createElement("div");
+        row.className = "bill-item";
+        if (overdue) row.classList.add("overdue");
+        else if (dueSoon) row.classList.add("due-soon");
+
+        const left = document.createElement("div");
+        left.className = "bill-left";
+
+        const chk = document.createElement("button");
+        chk.type = "button";
+        chk.className = "check-btn";
+        if (it.paid) {
+          chk.classList.add("checked");
+          chk.appendChild(createCheckSvg());
+        }
+        chk.title = it.paid ? "Desmarcar pagamento" : "Marcar como paga";
+        chk.addEventListener("click", () => toggleBillPaid(it));
+
+        const info = document.createElement("div");
+        info.className = "bill-info";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "bill-name";
+        nameEl.textContent = it.name;
+
+        const meta = document.createElement("div");
+        meta.className = "bill-meta";
+
+        const dateEl = document.createElement("span");
+        dateEl.className = "bill-date";
+        dateEl.textContent = `Venc: ${formatDateBR(it.dueDate)}`;
+
+        const typePill = document.createElement("span");
+        typePill.className = "pill pill-type";
+        typePill.textContent = it.typeLabel;
+
+        const statusPill = document.createElement("span");
+        statusPill.className = "pill";
+        if (it.paid) {
+          statusPill.classList.add("pill-paid");
+          statusPill.textContent = "Paga";
+        } else if (overdue) {
+          statusPill.classList.add("pill-overdue");
+          statusPill.textContent = "Vencida";
+        } else if (dueSoon) {
+          statusPill.classList.add("pill-soon");
+          statusPill.textContent =
+            diffDays === 0 ? "Vence hoje" : diffDays === 1 ? "Vence amanhã" : `Vence em ${diffDays}d`;
+        } else {
+          statusPill.classList.add("pill-pending");
+          statusPill.textContent = "Pendente";
+        }
+
+        meta.appendChild(dateEl);
+        meta.appendChild(typePill);
+        meta.appendChild(statusPill);
+        info.appendChild(nameEl);
+        info.appendChild(meta);
+        left.appendChild(chk);
+        left.appendChild(info);
+
+        const right = document.createElement("div");
+        right.className = "bill-right";
+
+        const amt = document.createElement("div");
+        amt.className = "bill-amount";
+        amt.textContent = formatCurrency(it.amount);
+        right.appendChild(amt);
+
+        if (it.sourceKind === "single") {
+          const singleObj = singleBills.find((s) => s.id === it.sourceId);
+          if (singleObj) {
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "icon-action-btn";
+            editBtn.setAttribute("aria-label", `Editar ${it.name}`);
+            editBtn.appendChild(createEditSvg());
+            editBtn.addEventListener("click", () => openEditModalForSingle(singleObj));
+            right.appendChild(editBtn);
+          }
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "delete-btn";
+          del.setAttribute("aria-label", `Excluir ${it.name}`);
+          del.appendChild(createTrashSvg());
+          del.addEventListener("click", () => {
+            singleBills = singleBills.filter((s) => s.id !== it.sourceId);
+            delete paidMap[it.instanceKey];
+            saveAll();
+            renderMonthView();
+            renderPaidView();
+            updateDueAlertBanner();
+          });
+          right.appendChild(del);
+        }
+
+        row.appendChild(left);
+        row.appendChild(right);
+        frag.appendChild(row);
+      }
+
+      monthBillsListEl.replaceChildren(frag);
+    }
+
+    function toggleBillPaid(item) {
+      if (paidMap[item.instanceKey]) {
+        delete paidMap[item.instanceKey];
+      } else {
+        const today = getTodayISO();
+        paidMap[item.instanceKey] = {
+          instanceKey: item.instanceKey,
+          name: item.name,
+          amount: item.amount,
+          typeLabel: item.typeLabel,
+          dueDate: item.dueDate,
+          paidAt: today,
+          paidMonth: activeMonth
+        };
+      }
+      saveAll();
+      renderMonthView();
+      renderPaidView();
+      updateDueAlertBanner();
+    }
+
+    function renderRecurringView() {
+      const frag = document.createDocumentFragment();
+      if (rules.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "Nenhuma conta fixa ou parcelada cadastrada ainda.";
+        frag.appendChild(empty);
+        recurringListEl.replaceChildren(frag);
+        return;
+      }
+
+      for (const r of rules) {
+        const row = document.createElement("div");
+        row.className = "bill-item";
+
+        const info = document.createElement("div");
+        info.className = "bill-info";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "bill-name";
+        nameEl.textContent = r.name;
+
+        const meta = document.createElement("div");
+        meta.className = "bill-meta";
+
+        const typePill = document.createElement("span");
+        typePill.className = "pill pill-type";
+        typePill.textContent =
+          r.type === "fixed"
+            ? `Fixa • Todo dia ${r.day}`
+            : `Parcelada • ${r.installments}x • Dia ${r.day}`;
+
+        const startSpan = document.createElement("span");
+        startSpan.className = "bill-date";
+        startSpan.textContent = `Início: ${formatMonthLabel(r.startMonth)}`;
+
+        meta.appendChild(typePill);
+        meta.appendChild(startSpan);
+        info.appendChild(nameEl);
+        info.appendChild(meta);
+
+        const right = document.createElement("div");
+        right.className = "bill-right";
+
+        const amt = document.createElement("div");
+        amt.className = "bill-amount";
+        amt.textContent = formatCurrency(r.amount);
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "icon-action-btn";
+        editBtn.setAttribute("aria-label", `Editar regra ${r.name}`);
+        editBtn.appendChild(createEditSvg());
+        editBtn.addEventListener("click", () => openEditModalForRule(r));
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "delete-btn";
+        del.setAttribute("aria-label", `Excluir regra ${r.name}`);
+        del.appendChild(createTrashSvg());
+        del.addEventListener("click", () => {
+          rules = rules.filter((item) => item.id !== r.id);
+          saveAll();
+          renderRecurringView();
+          renderMonthView();
+          updateDueAlertBanner();
+        });
+
+        right.appendChild(amt);
+        right.appendChild(editBtn);
+        right.appendChild(del);
+
+        row.appendChild(info);
+        row.appendChild(right);
+        frag.appendChild(row);
+      }
+
+      recurringListEl.replaceChildren(frag);
+    }
+
+    function renderPaidView() {
+      const entries = Object.values(paidMap);
+      const monthsSet = new Set(entries.map((e) => e.paidMonth).filter(Boolean));
+      monthsSet.add(activeMonth);
+      const sortedMonths = Array.from(monthsSet).sort().reverse();
+
+      const previousSelection = paidMonthSelect.value;
+      paidMonthSelect.innerHTML = "";
+
+      const allOpt = document.createElement("option");
+      allOpt.value = "";
+      allOpt.textContent = "Todos os meses";
+      paidMonthSelect.appendChild(allOpt);
+
+      for (const ym of sortedMonths) {
+        const opt = document.createElement("option");
+        opt.value = ym;
+        opt.textContent = formatMonthLabel(ym);
+        paidMonthSelect.appendChild(opt);
+      }
+
+      if (previousSelection === "" || sortedMonths.includes(previousSelection)) {
+        paidMonthSelect.value = previousSelection;
+      } else {
+        paidMonthSelect.value = activeMonth;
+      }
+
+      const selectedYM = paidMonthSelect.value;
+      const filtered = entries
+        .filter((e) => (!selectedYM ? true : e.paidMonth === selectedYM))
+        .sort((a, b) => (b.paidAt || "").localeCompare(a.paidAt || ""));
+
+      let totalPaid = 0;
+      for (const e of filtered) totalPaid += Number(e.amount || 0);
+      paidFilterTotalEl.textContent = formatCurrency(totalPaid);
+
+      const frag = document.createDocumentFragment();
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "Nenhuma conta quitada encontrada neste mês.";
+        frag.appendChild(empty);
+        paidBillsListEl.replaceChildren(frag);
+        return;
+      }
+
+      for (const e of filtered) {
+        const row = document.createElement("div");
+        row.className = "bill-item";
+
+        const info = document.createElement("div");
+        info.className = "bill-info";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "bill-name";
+        nameEl.textContent = e.name;
+
+        const meta = document.createElement("div");
+        meta.className = "bill-meta";
+
+        const typePill = document.createElement("span");
+        typePill.className = "pill pill-type";
+        typePill.textContent = e.typeLabel || "Conta";
+
+        const monthPill = document.createElement("span");
+        monthPill.className = "pill pill-paid";
+        monthPill.textContent = `Mês: ${formatMonthLabel(e.paidMonth)}`;
+
+        const dateSpan = document.createElement("span");
+        dateSpan.className = "bill-date";
+        dateSpan.textContent = `Pago em: ${formatDateBR(e.paidAt)}`;
+
+        meta.appendChild(typePill);
+        meta.appendChild(monthPill);
+        meta.appendChild(dateSpan);
+        info.appendChild(nameEl);
+        info.appendChild(meta);
+
+        const right = document.createElement("div");
+        right.className = "bill-right";
+
+        const amt = document.createElement("div");
+        amt.className = "bill-amount";
+        amt.textContent = formatCurrency(e.amount);
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "delete-btn";
+        del.setAttribute("aria-label", `Excluir pagamento de ${e.name}`);
+        del.appendChild(createTrashSvg());
+        del.addEventListener("click", () => {
+          delete paidMap[e.instanceKey];
+          saveAll();
+          renderPaidView();
+          renderMonthView();
+          updateDueAlertBanner();
+        });
+
+        right.appendChild(amt);
+        right.appendChild(del);
+
+        row.appendChild(info);
+        row.appendChild(right);
+        frag.appendChild(row);
+      }
+
+      paidBillsListEl.replaceChildren(frag);
+    }
+
+    // Backup e Restauração
+    function getBackupPayloadString() {
+      return JSON.stringify(
+        {
+          app: "• Minhas Contas •",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          rules,
+          singleBills,
+          paidMap
+        },
+        null,
+        2
+      );
+    }
+
+    function showFeedback(el, msg) {
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+
+    function applyBackupData(rawString) {
+      try {
+        const parsed = JSON.parse(rawString);
+        if (!parsed || typeof parsed !== "object") {
+          throw new Error("Formato inválido");
+        }
+        if (!Array.isArray(parsed.rules) || !Array.isArray(parsed.singleBills) || typeof parsed.paidMap !== "object" || parsed.paidMap === null) {
+          throw new Error("Estrutura de backup incompatível");
+        }
+
+        rules = parsed.rules;
+        singleBills = parsed.singleBills;
+        paidMap = parsed.paidMap;
+        saveAll();
+
+        renderMonthView();
+        renderRecurringView();
+        renderPaidView();
+        updateDueAlertBanner();
+
+        showFeedback(backupRestoreFeedback, "Backup restaurado com sucesso! Todas as suas contas foram carregadas.");
+      } catch (err) {
+        showFeedback(backupRestoreFeedback, "Não foi possível restaurar: verifique se o arquivo ou texto do backup está completo.");
+      }
+    }
+
+    downloadBackupBtn.addEventListener("click", () => {
+      const content = getBackupPayloadString();
+      const blob = new Blob([content], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-minhas-contas-${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showFeedback(backupExportFeedback, "Arquivo de backup gerado! Se o navegador do app bloquear download, use o botão Copiar Código logo abaixo.");
+    });
+
+    copyBackupBtn.addEventListener("click", async () => {
+      const content = getBackupPayloadString();
+      backupTextInput.value = content;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(content);
+          showFeedback(backupExportFeedback, "Código de backup copiado! Cole em uma conversa ou bloco de notas para guardar.");
+        } else {
+          backupTextInput.select();
+          document.execCommand("copy");
+          showFeedback(backupExportFeedback, "Código de backup selecionado e copiado!");
+        }
+      } catch (e) {
+        showFeedback(backupExportFeedback, "Código exibido no campo abaixo — selecione tudo e copie.");
+      }
+    });
+
+    backupFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const text = String(ev.target.result || "");
+        backupTextInput.value = text;
+        applyBackupData(text);
+      };
+      reader.readAsText(file);
+    });
+
+    restoreBackupTextBtn.addEventListener("click", () => {
+      const text = backupTextInput.value.trim();
+      if (!text) {
+        showFeedback(backupRestoreFeedback, "Cole o código de backup ou selecione um arquivo .json primeiro.");
+        return;
+      }
+      applyBackupData(text);
+    });
+
+    openDrawerBtn.addEventListener("click", openDrawer);
+    closeDrawerBtn.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    for (const nav of navItems) {
+      nav.addEventListener("click", () => switchView(nav.dataset.view));
+    }
+
+    activeMonthInput.addEventListener("change", () => {
+      if (activeMonthInput.value) {
+        activeMonth = activeMonthInput.value;
+        renderMonthView();
+      }
+    });
+
+    for (const btn of monthFilterButtons) {
+      btn.addEventListener("click", () => {
+        for (const b of monthFilterButtons) b.classList.remove("active");
+        btn.classList.add("active");
+        monthFilter = btn.dataset.monthFilter || "all";
+        renderMonthView();
+      });
+    }
+
+    singleBillForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = singleNameInput.value.trim();
+      const dueDate = singleDateInput.value;
+      const amount = parseFloat(singleAmountInput.value);
+
+      if (!name || !dueDate || Number.isNaN(amount) || amount <= 0) return;
+
+      singleBills.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        name,
+        dueDate,
+        amount
+      });
+
+      if (dueDate.slice(0, 7) !== activeMonth) {
+        activeMonth = dueDate.slice(0, 7);
+        activeMonthInput.value = activeMonth;
+      }
+
+      saveAll();
+      renderMonthView();
+      updateDueAlertBanner();
+      singleNameInput.value = "";
+      singleAmountInput.value = "";
+      singleNameInput.focus();
+    });
+
+    recTypeSelect.addEventListener("change", () => {
+      installmentsField.style.display = recTypeSelect.value === "installment" ? "block" : "none";
+    });
+
+    recurringForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const type = recTypeSelect.value;
+      const name = recNameInput.value.trim();
+      const day = Math.min(28, Math.max(1, parseInt(recDayInput.value, 10) || 10));
+      const amount = parseFloat(recAmountInput.value);
+      const startMonth = recStartMonthInput.value || activeMonth;
+      const installments = type === "installment" ? Math.max(2, parseInt(recInstallmentsInput.value, 10) || 2) : 1;
+
+      if (!name || Number.isNaN(amount) || amount <= 0) return;
+
+      rules.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        type,
+        name,
+        day,
+        amount,
+        startMonth,
+        installments
+      });
+
+      saveAll();
+      renderRecurringView();
+      renderMonthView();
+      updateDueAlertBanner();
+
+      recNameInput.value = "";
+      recAmountInput.value = "";
+      recNameInput.focus();
+    });
+
+    paidMonthSelect.addEventListener("change", renderPaidView);
+
+    rules = loadJSON(RULES_KEY, []);
+    singleBills = loadJSON(SINGLE_KEY, []);
+    paidMap = loadJSON(PAID_KEY, {});
+
+    activeMonthInput.value = activeMonth;
+    singleDateInput.value = getTodayISO();
+    recStartMonthInput.value = activeMonth;
+
+    renderMonthView();
+    renderRecurringView();
+    renderPaidView();
+    updateDueAlertBanner();
+  </script>
+</body>
+</html>
